@@ -11,14 +11,14 @@ export const duration = (a: Activity) => (toMinutes(a.end) - toMinutes(a.start) 
 export const activityAt = (list: Activity[], minute: number) =>
   list.find((a) => (minute - toMinutes(a.start) + 1440) % 1440 < duration(a));
 
-// The pieces of each activity that fall on one dial (0 = AM, 1 = PM), in dial minutes.
-export const dialSegments = (list: Activity[], half: 0 | 1) =>
-  list.flatMap((activity) => {
-    const start = toMinutes(activity.start);
-    // the second copy, shifted back a day, covers the part after midnight
-    return [start, start - 1440].flatMap((s) => {
-      const from = Math.max(s, half * 720);
-      const to = Math.min(s + duration(activity), half * 720 + 720);
-      return from < to ? [{ activity, from: from - half * 720, to: to - half * 720 }] : [];
-    });
-  });
+// Everything in the 12 hours from now, in minutes counted from today's midnight.
+export const upcoming = (list: Activity[], now: number) =>
+  [-1440, 0, 1440]
+    .flatMap((day) =>
+      list.map((activity) => {
+        const start = toMinutes(activity.start) + day;
+        const end = start + duration(activity);
+        return { activity, start, end, from: Math.max(start, now), to: Math.min(end, now + 720) };
+      }),
+    )
+    .filter((s) => s.from < s.to);

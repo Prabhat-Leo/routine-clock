@@ -9,7 +9,14 @@ const format = (d: Date, seconds = true) =>
 
 export function App() {
   const [now, setNow] = useState(currentSecond);
-  const [preview, setPreview] = useState('');
+  const [preview, setPreview] = useState<number | null>(null); // minutes after midnight
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => setPreview((p) => ((p ?? 0) + 1) % 1440), 50);
+    return () => clearInterval(id);
+  }, [playing]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(currentSecond()), 250);
@@ -17,7 +24,7 @@ export function App() {
   }, []);
 
   const time = new Date(now);
-  if (preview) time.setHours(0, toMinutes(preview), 0);
+  if (preview !== null) time.setHours(0, preview, 0);
   const active = activityAt(schedule, time.getHours() * 60 + time.getMinutes());
   const end = active && new Date(new Date(time).setHours(0, toMinutes(active.end)));
 
@@ -33,7 +40,17 @@ export function App() {
           </>
         )}
         {import.meta.env.DEV && (
-          <label>Preview time <input type="time" value={preview} onChange={(e) => setPreview(e.target.value)} /></label>
+          <div>
+            <label>
+              Preview time{' '}
+              <input type="time" value={preview === null ? '' : time.toTimeString().slice(0, 5)}
+                onChange={(e) => { setPlaying(false); setPreview(e.target.value ? toMinutes(e.target.value) : null); }} />
+            </label>{' '}
+            <button onClick={() => { setPreview((p) => p ?? time.getHours() * 60 + time.getMinutes()); setPlaying(!playing); }}>
+              {playing ? 'Pause' : 'Fast forward'}
+            </button>{' '}
+            <button onClick={() => { setPlaying(false); setPreview(null); }}>Live</button>
+          </div>
         )}
       </section>
     </main>
