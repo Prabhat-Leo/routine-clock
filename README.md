@@ -130,6 +130,22 @@ export const schedule: Activity[] = [
 
 Run `npm test` to confirm your schedule stays continuous and totals exactly 24 hours.
 
+## Android Home-Screen Widget
+
+You can pin the live clock directly on your Android home screen using a web-widget app from the Play Store (for example, **Web Widget** or any similar URL-to-widget tool). Use one of the compact widget URLs so it fits neatly without scrollbars or the floating toast:
+
+- **Clock + current activity:** `https://prabhat-leo.github.io/routine-clock/?widget=1`
+- **Dial only (pure clock face):** `https://prabhat-leo.github.io/routine-clock/?widget=dial`
+
+### Quick Setup
+
+1. Install a web-widget app from Google Play.
+2. Long-press your home screen → **Widgets** → add the web widget (3×3 or 4×3 works best).
+3. Paste one of the URLs above and set the background color to `#221411` if the app asks.
+4. Enable JavaScript in the widget settings and save.
+
+*(Prefer no helper app? Open `https://prabhat-leo.github.io/routine-clock/` in Chrome → **⋮** → **Add to Home screen** for a full-screen standalone icon using the included web manifest and SVG clock icon.)*
+
 ## Deployment
 
 Pushes to `main` automatically run tests, build the production bundle, and deploy the site to GitHub Pages via `.github/workflows/deploy.yml`.

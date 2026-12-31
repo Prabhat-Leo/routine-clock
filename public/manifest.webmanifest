@@ -1,0 +1,16 @@
+{
+  "name": "Daily Routine Clock",
+  "short_name": "Routine Clock",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#221411",
+  "theme_color": "#221411",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

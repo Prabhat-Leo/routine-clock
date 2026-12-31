@@ -27,37 +27,42 @@ export function App() {
   if (preview !== null) time.setHours(0, preview, 0);
   const active = activityAt(schedule, time.getHours() * 60 + time.getMinutes());
   const end = active && new Date(new Date(time).setHours(0, toMinutes(active.end)));
+  const widgetParam = new URLSearchParams(window.location.search).get('widget');
+  const isWidget = widgetParam !== null;
+  const dialOnly = widgetParam === 'dial';
 
   return (
-    <main>
-      {active && end && (
+    <main className={isWidget ? 'widget' : undefined}>
+      {!isWidget && active && end && (
         <div key={active.start} className="toast" role="status">
           Now: <strong>{active.label}</strong> until {format(end, false)}
         </div>
       )}
       <ClockDial schedule={schedule} time={time} active={active} />
-      <section>
-        <time>{format(time)}</time>
-        {active && end && (
-          <>
-            <h1>{active.label}</h1>
-            <p>Until {format(end, false)}</p>
-          </>
-        )}
-        {import.meta.env.DEV && (
-          <div>
-            <label>
-              Preview time{' '}
-              <input type="time" value={preview === null ? '' : time.toTimeString().slice(0, 5)}
-                onChange={(e) => { setPlaying(false); setPreview(e.target.value ? toMinutes(e.target.value) : null); }} />
-            </label>{' '}
-            <button onClick={() => { setPreview((p) => p ?? time.getHours() * 60 + time.getMinutes()); setPlaying(!playing); }}>
-              {playing ? 'Pause' : 'Fast forward'}
-            </button>{' '}
-            <button onClick={() => { setPlaying(false); setPreview(null); }}>Live</button>
-          </div>
-        )}
-      </section>
+      {!dialOnly && (
+        <section>
+          <time>{format(time)}</time>
+          {active && end && (
+            <>
+              <h1>{active.label}</h1>
+              <p>Until {format(end, false)}</p>
+            </>
+          )}
+          {!isWidget && import.meta.env.DEV && (
+            <div>
+              <label>
+                Preview time{' '}
+                <input type="time" value={preview === null ? '' : time.toTimeString().slice(0, 5)}
+                  onChange={(e) => { setPlaying(false); setPreview(e.target.value ? toMinutes(e.target.value) : null); }} />
+              </label>{' '}
+              <button onClick={() => { setPreview((p) => p ?? time.getHours() * 60 + time.getMinutes()); setPlaying(!playing); }}>
+                {playing ? 'Pause' : 'Fast forward'}
+              </button>{' '}
+              <button onClick={() => { setPlaying(false); setPreview(null); }}>Live</button>
+            </div>
+          )}
+        </section>
+      )}
     </main>
   );
 }
