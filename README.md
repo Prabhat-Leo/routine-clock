@@ -1,6 +1,6 @@
 # Daily Routine Clock
 
-A visual rolling 12-hour analog routine clock built with React, TypeScript, and Vite. It continuously displays the next 12 hours of your 24-hour schedule around a dark espresso-and-cream SVG dial, spotlights the active block with a pop-out animation, and fades elapsed time away behind a moving marble with drifting sand particles.
+A visual 12-hour analog routine clock built with React, TypeScript, and Vite. It anchors a rolling 12-hour ring to the start of your current activity so the active block is always displayed whole, spotlights it with a pop-out animation, and keeps the next several hours visible around a dark espresso-and-cream SVG dial.
 
 **Live Demo:** https://prabhat-leo.github.io/routine-clock/
 
@@ -11,24 +11,23 @@ A visual rolling 12-hour analog routine clock built with React, TypeScript, and 
 
 ## Features
 
-- **Rolling 12-hour SVG dial** — Continuously displays the upcoming 12 hours from the current moment rather than static AM/PM halves.
-- **Pop-out active spotlight** — Draws the current activity last with a cream outline, bounce pop animation (`scale(1.14)`), and drop shadow while dimming other blocks (`opacity: 0.65`) and tinting the second hand to match the active block.
-- **Marble & sand-fade transition** — A cream marble rides along the current-time head, kicking up drifting sand grains (disabled automatically when `prefers-reduced-motion: reduce` is set) while an SVG turbulence mask fades blocks out at `now` (20 min) and in 12 hours ahead (40 min).
-- **Status toast banner** — Briefly announces the current activity and its end time (`Now: <activity> until <time>`) whenever the active block changes.
-- **Dynamic arc & label layout** — Shorter blocks narrow their stroke width so rounded caps stay within their time slot. Labels show when at least 30 minutes remain visible, shrink for slots ≤ 60 minutes, stay centered on the visible span, and flip on the bottom half to remain upright.
-- **Midnight-safe time math** — Evaluates previous, current, and next day offsets (`-1440`, `0`, `1440`) so blocks crossing midnight (like Sleep `22:00`–`06:00`) flow seamlessly.
+- **Activity-anchored 12-hour SVG dial** — `ringSegments()` starts the 12-hour ring where the current activity begins so it is always shown in full; the final block trims cleanly to close the ring.
+- **Pop-out active spotlight** — Draws the current activity last with a cream outline, brightens its fill with `color-mix()`, adds a subtle dark stroke behind its label for contrast, and animates it out (`scale(1.22)`) with a drop shadow while dimming other blocks (`opacity: 0.65`) and tinting the second hand to match.
+- **Bottom-right status toast** — Slides up in the bottom-right corner to briefly announce `Now: <activity> until <time>` whenever the active block changes.
+- **Dynamic arc & label layout** — Shorter blocks narrow their stroke width so rounded caps stay within their time slot. Labels render when at least 30 minutes are shown, shrink for slots ≤ 60 minutes, stay centered on the arc, and flip on the bottom half to remain upright.
+- **Midnight-safe time math** — Wraps cleanly across midnight (such as Sleep `22:00`–`06:00`) using modulo arithmetic.
 - **Dev-mode preview & fast-forward** — In `npm run dev`, pick any time with the **Preview time** input, click **Fast forward / Pause** to step through the day at 1 minute per 50 ms, or click **Live** to return to real time.
-- **Automated schedule tests** — Vitest verifies the schedule is gap-free and totals 24 hours (1440 min), the rolling dial totals exactly 12 hours (720 min) at every minute of the day, and boundary lookups match.
+- **Automated schedule tests** — Vitest verifies the schedule is gap-free and totals 24 hours (1440 min), `ringSegments()` starts with the active activity, stays contiguous, and totals 12 hours (720 min) at every minute of the day, and midnight/block boundaries resolve accurately.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    S["src/schedule.ts<br/>24h Activity List"] --> T["src/time.ts<br/>toMinutes · duration<br/>activityAt · upcoming"]
+    S["src/schedule.ts<br/>24h Activity List"] --> T["src/time.ts<br/>toMinutes · duration<br/>activityAt · ringSegments"]
     A["src/App.tsx<br/>Live Clock · Toast<br/>Dev Preview &amp; Fast Forward"] --> T
-    A --> D["src/ClockDial.tsx<br/>Rolling SVG Dial<br/>Sand Mask · Marble · Pop"]
+    A --> D["src/ClockDial.tsx<br/>Activity-Anchored SVG Dial<br/>Pop Spotlight · Hands"]
     T --> D
-    C["src/styles.css<br/>Espresso/Cream Theme<br/>Motion &amp; Toast Styles"] --> A
+    C["src/styles.css<br/>Espresso/Cream Theme<br/>Pop &amp; Toast Animations"] --> A
     C --> D
     V["src/time.test.ts<br/>Vitest Checks"] --> T
     V --> S
@@ -87,11 +86,11 @@ pie showData
 └── src/
     ├── main.tsx                   # React root and Figtree font imports
     ├── App.tsx                    # Live timer, status toast, dev preview & fast-forward
-    ├── ClockDial.tsx              # Rolling SVG dial, sand mask, marble, curved labels, hands
+    ├── ClockDial.tsx              # Activity-anchored SVG dial, curved labels, pop spotlight, hands
     ├── schedule.ts                # Customizable 24-hour activity schedule
-    ├── time.ts                    # Time conversion, midnight math, upcoming 12h window
-    ├── time.test.ts               # Vitest unit tests (24h & rolling 12h invariants)
-    └── styles.css                 # Espresso/cream theme, drift/pop/toast animations
+    ├── time.ts                    # Time conversion, midnight math, 12h ring slicing
+    ├── time.test.ts               # Vitest unit tests (24h & 12h ring invariants)
+    └── styles.css                 # Espresso/cream theme, pop & toast animations
 ```
 
 ## Getting Started
@@ -108,7 +107,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL shown by Vite. While in dev mode, use **Preview time**, **Fast forward / Pause**, and **Live** next to the clock to inspect the rolling dial and transitions.
+Open the local URL shown by Vite. While in dev mode, use **Preview time**, **Fast forward / Pause**, and **Live** next to the clock to inspect the dial and activity transitions.
 
 ### Test & Build
 

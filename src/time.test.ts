@@ -1,15 +1,19 @@
 import { expect, test } from 'vitest';
 import { schedule } from './schedule';
-import { activityAt, duration, toMinutes, upcoming } from './time';
+import { activityAt, duration, toMinutes, ringSegments } from './time';
 
 test('schedule is continuous and totals 24 hours', () => {
   schedule.forEach((a, i) => expect(a.end).toBe(schedule[(i + 1) % schedule.length].start));
   expect(schedule.reduce((sum, a) => sum + duration(a), 0)).toBe(1440);
 });
 
-test('the rolling dial always holds exactly 12 hours', () => {
-  for (let now = 0; now < 1440; now++)
-    expect(upcoming(schedule, now).reduce((sum, s) => sum + s.to - s.from, 0)).toBe(720);
+test('the ring is always full and starts with the current activity', () => {
+  for (let now = 0; now < 1440; now++) {
+    const ring = ringSegments(schedule, now);
+    expect(ring[0].activity).toBe(activityAt(schedule, now));
+    ring.slice(1).forEach((s, i) => expect(s.from).toBe(ring[i].to));
+    expect(ring[ring.length - 1].to - ring[0].from).toBe(720);
+  }
 });
 
 test('boundaries', () => {

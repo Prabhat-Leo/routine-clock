@@ -11,14 +11,17 @@ export const duration = (a: Activity) => (toMinutes(a.end) - toMinutes(a.start) 
 export const activityAt = (list: Activity[], minute: number) =>
   list.find((a) => (minute - toMinutes(a.start) + 1440) % 1440 < duration(a));
 
-// Everything in the 12 hours from now, in minutes counted from today's midnight.
-export const upcoming = (list: Activity[], now: number) =>
-  [-1440, 0, 1440]
-    .flatMap((day) =>
-      list.map((activity) => {
-        const start = toMinutes(activity.start) + day;
-        const end = start + duration(activity);
-        return { activity, start, end, from: Math.max(start, now), to: Math.min(end, now + 720) };
-      }),
-    )
-    .filter((s) => s.from < s.to);
+// The 12 hours that start where the current activity started, so it is always shown whole.
+// The last block is cut short to close the ring. The current activity comes first.
+export const ringSegments = (list: Activity[], now: number) => {
+  const current = activityAt(list, now);
+  if (!current) return [];
+  const begin = toMinutes(current.start) - (toMinutes(current.start) > now ? 1440 : 0);
+  return list
+    .map((activity) => {
+      const from = begin + ((toMinutes(activity.start) - begin + 2880) % 1440);
+      return { activity, from, to: Math.min(from + duration(activity), begin + 720) };
+    })
+    .filter((s) => s.from < s.to)
+    .sort((a, b) => a.from - b.from);
+};
