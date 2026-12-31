@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { ClockDial } from './ClockDial';
 import { schedule } from './schedule';
 import { activityAt, toMinutes } from './time';
@@ -29,14 +29,14 @@ export function App() {
   const end = active && new Date(new Date(time).setHours(0, toMinutes(active.end)));
 
   return (
-    <main style={{ '--accent': active?.color } as CSSProperties}>
+    <main>
       {active && end && (
-        <div key={active.start} className="toast glass" role="status">
+        <div key={active.start} className="toast" role="status">
           Now: <strong>{active.label}</strong> until {format(end, false)}
         </div>
       )}
       <ClockDial schedule={schedule} time={time} active={active} />
-      <section className="glass">
+      <section>
         <time>{format(time)}</time>
         {active && end && (
           <>

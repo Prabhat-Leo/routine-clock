@@ -8,9 +8,9 @@ const point = (deg: number, r: number) => {
   const rad = (deg * Math.PI) / 180;
   return `${r * Math.sin(rad)} ${-r * Math.cos(rad)}`;
 };
-const arc = (from: number, to: number, reverse = false, r = RING) => {
+const arc = (from: number, to: number, reverse = false) => {
   const [a, b] = reverse ? [to, from] : [from, to];
-  return `M ${point(a, r)} A ${r} ${r} 0 ${Math.abs(to - from) > 180 ? 1 : 0} ${reverse ? 0 : 1} ${point(b, r)}`;
+  return `M ${point(a, RING)} A ${RING} ${RING} 0 ${Math.abs(to - from) > 180 ? 1 : 0} ${reverse ? 0 : 1} ${point(b, RING)}`;
 };
 const hand = (length: number) => `M -22 0 L -8 ${-length} A 8 8 0 0 1 8 ${-length} L 22 0 Z`;
 
@@ -36,16 +36,12 @@ export function ClockDial({ schedule, time, active }: Props) {
   const head = (now / 2) % 360;
 
   return (
-    <svg className="dial" viewBox="-950 -950 1900 1900" role="img"
+    <svg className="dial" viewBox="-1010 -1010 2020 2020" role="img"
       aria-label={`Routine for the next 12 hours${active ? `, now ${active.label}` : ''}`}>
       <filter id="sand" filterUnits="userSpaceOnUse" x="-1200" y="-1200" width="2400" height="2400">
         <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" />
         <feDisplacementMap in="SourceGraphic" scale="55" xChannelSelector="R" yChannelSelector="G" />
       </filter>
-
-      <circle r={RING} className="glass-ring" />
-      <circle r="875" className="glass-edge" />
-      <circle r="665" className="glass-edge" />
 
       {/* the current block is drawn last so it pops out above its neighbours */}
       {upcoming(schedule, now).sort((a, b) => Number(a.activity === active) - Number(b.activity === active)).map(({ activity, start, end, from, to }) => {
@@ -64,16 +60,13 @@ export function ClockDial({ schedule, time, active }: Props) {
         return (
           <g key={id} className={isActive ? 'segment pop' : active ? 'segment dim' : 'segment'}>
             {cut && (
-              <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="-880" y="-880" width="1760" height="1760">
+              <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="-1100" y="-1100" width="2200" height="2200">
                 <g filter="url(#sand)">{slices(Math.max(start - 2, now), Math.min(end + 2, now + 720), now)}</g>
               </mask>
             )}
             <g mask={cut ? `url(#${id}-mask)` : undefined}>
               {isActive && <path d={d} stroke="var(--cream)" strokeWidth={width + 16} />}
-              {/* glass: bright rim, tinted body, soft reflection */}
-              <path d={d} stroke="white" strokeOpacity="0.45" strokeWidth={width} />
-              <path d={d} stroke={activity.color} strokeOpacity="0.8" strokeWidth={width - 7} />
-              {end - start > 45 && <path d={arc(first, last, false, RING + width * 0.2)} stroke="white" strokeOpacity="0.14" strokeWidth={width * 0.34} />}
+              <path d={d} stroke={activity.color} strokeWidth={width} />
             </g>
             {to - from >= 30 && (
               <>

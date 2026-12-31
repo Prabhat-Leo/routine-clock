@@ -1,6 +1,6 @@
 # Daily Routine Clock
 
-A visual 24-hour analog routine clock built with React, TypeScript, and Vite. It maps your daily schedule onto a 12-hour AM/PM SVG dial, highlights the current activity in real time, and dims the rest of the day so you can see where you are at a glance.
+A visual rolling 12-hour analog routine clock built with React, TypeScript, and Vite. It continuously displays the next 12 hours of your 24-hour schedule around a dark espresso-and-cream SVG dial, spotlights the active block with a pop-out animation, and fades elapsed time away behind a moving marble with drifting sand particles.
 
 **Live Demo:** https://prabhat-leo.github.io/routine-clock/
 
@@ -11,23 +11,24 @@ A visual 24-hour analog routine clock built with React, TypeScript, and Vite. It
 
 ## Features
 
-- **12-hour AM/PM SVG dial** — Automatically switches between the morning (00:00–12:00) and afternoon/evening (12:00–24:00) rings.
-- **Live activity spotlight** — Highlights the active block with a cream outline, dims inactive blocks, and tints the second hand to match the current activity.
-- **Midnight-safe time math** — Handles blocks that span across midnight (such as Sleep from `22:00` to `06:00`) cleanly.
-- **Dynamic arc sizing** — Shorter blocks automatically adjust stroke width and label size so rounded caps stay inside their time boundaries.
-- **Digital readout** — Displays the current time (tabular numerals), active activity name, and end time.
-- **Dev-mode time preview** — When running `npm run dev`, a time picker lets you preview any minute of the day on the dial.
-- **Continuous schedule tests** — Vitest verifies the schedule totals exactly 24 hours (1440 minutes), each half-day dial totals 720 minutes, and midnight boundaries resolve correctly.
+- **Rolling 12-hour SVG dial** — Continuously displays the upcoming 12 hours from the current moment rather than static AM/PM halves.
+- **Pop-out active spotlight** — Draws the current activity last with a cream outline, bounce pop animation (`scale(1.14)`), and drop shadow while dimming other blocks (`opacity: 0.65`) and tinting the second hand to match the active block.
+- **Marble & sand-fade transition** — A cream marble rides along the current-time head, kicking up drifting sand grains (disabled automatically when `prefers-reduced-motion: reduce` is set) while an SVG turbulence mask fades blocks out at `now` (20 min) and in 12 hours ahead (40 min).
+- **Status toast banner** — Briefly announces the current activity and its end time (`Now: <activity> until <time>`) whenever the active block changes.
+- **Dynamic arc & label layout** — Shorter blocks narrow their stroke width so rounded caps stay within their time slot. Labels show when at least 30 minutes remain visible, shrink for slots ≤ 60 minutes, stay centered on the visible span, and flip on the bottom half to remain upright.
+- **Midnight-safe time math** — Evaluates previous, current, and next day offsets (`-1440`, `0`, `1440`) so blocks crossing midnight (like Sleep `22:00`–`06:00`) flow seamlessly.
+- **Dev-mode preview & fast-forward** — In `npm run dev`, pick any time with the **Preview time** input, click **Fast forward / Pause** to step through the day at 1 minute per 50 ms, or click **Live** to return to real time.
+- **Automated schedule tests** — Vitest verifies the schedule is gap-free and totals 24 hours (1440 min), the rolling dial totals exactly 12 hours (720 min) at every minute of the day, and boundary lookups match.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    S["src/schedule.ts<br/>24h Activity List"] --> T["src/time.ts<br/>toMinutes · duration<br/>activityAt · dialSegments"]
-    A["src/App.tsx<br/>Live Clock &amp; Dev Preview"] --> T
-    A --> D["src/ClockDial.tsx<br/>SVG AM/PM Dial Renderer"]
+    S["src/schedule.ts<br/>24h Activity List"] --> T["src/time.ts<br/>toMinutes · duration<br/>activityAt · upcoming"]
+    A["src/App.tsx<br/>Live Clock · Toast<br/>Dev Preview &amp; Fast Forward"] --> T
+    A --> D["src/ClockDial.tsx<br/>Rolling SVG Dial<br/>Sand Mask · Marble · Pop"]
     T --> D
-    C["src/styles.css<br/>Dark Theme &amp; Layout"] --> A
+    C["src/styles.css<br/>Espresso/Cream Theme<br/>Motion &amp; Toast Styles"] --> A
     C --> D
     V["src/time.test.ts<br/>Vitest Checks"] --> T
     V --> S
@@ -85,12 +86,12 @@ pie showData
 ├── vite.config.ts                 # Vite configuration (base: './')
 └── src/
     ├── main.tsx                   # React root and Figtree font imports
-    ├── App.tsx                    # Live timer, active block readout, dev preview
-    ├── ClockDial.tsx              # SVG dial, rounded arcs, curved labels, hands
+    ├── App.tsx                    # Live timer, status toast, dev preview & fast-forward
+    ├── ClockDial.tsx              # Rolling SVG dial, sand mask, marble, curved labels, hands
     ├── schedule.ts                # Customizable 24-hour activity schedule
-    ├── time.ts                    # Time conversion, midnight math, dial slicing
-    ├── time.test.ts               # Vitest unit tests
-    └── styles.css                 # Dark espresso/cream palette and responsive layout
+    ├── time.ts                    # Time conversion, midnight math, upcoming 12h window
+    ├── time.test.ts               # Vitest unit tests (24h & rolling 12h invariants)
+    └── styles.css                 # Espresso/cream theme, drift/pop/toast animations
 ```
 
 ## Getting Started
@@ -107,7 +108,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL shown by Vite. While in dev mode, use the **Preview time** input next to the clock to inspect any time on the AM or PM dial.
+Open the local URL shown by Vite. While in dev mode, use **Preview time**, **Fast forward / Pause**, and **Live** next to the clock to inspect the rolling dial and transitions.
 
 ### Test & Build
 
